@@ -1,0 +1,1 @@
+{ "extends": "@repo/typescript-config/base.json", "compilerOptions": { "module": "ESNext", "moduleResolution": "Bundler", "types": ["node"], "typeRoots": ["../../node_modules/.pnpm/@types+node@22.15.3/node_modules/@types"] }, "include": ["src", "prisma"] }

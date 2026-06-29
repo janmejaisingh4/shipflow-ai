@@ -1,0 +1,2 @@
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+export default function Profile() { return <div className="mx-auto max-w-3xl"><h1 className="text-3xl font-semibold tracking-tight">Profile</h1><Card className="mt-8"><CardHeader><CardTitle>Your account</CardTitle></CardHeader><CardContent className="text-sm text-muted-foreground">Manage your name, avatar, and connected accounts from this page.</CardContent></Card></div>; }

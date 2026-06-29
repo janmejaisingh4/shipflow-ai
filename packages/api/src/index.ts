@@ -1,0 +1,11 @@
+import { router } from "./trpc";
+import { authRouter } from "./routers/auth.router";
+import { organizationRouter } from "./routers/organization.router";
+import { workspaceRouter } from "./routers/workspace.router";
+import { projectRouter } from "./routers/project.router";
+import { dashboardRouter } from "./routers/dashboard.router";
+export const appRouter = router({ auth: authRouter, organization: organizationRouter, workspace: workspaceRouter, project: projectRouter, dashboard: dashboardRouter });
+export type AppRouter = typeof appRouter;
+export { appRouter as serverRouter };
+export { createContext, protectedProcedure, publicProcedure, organizationProcedure, workspaceProcedure } from "./trpc";
+export * from "./permissions";
