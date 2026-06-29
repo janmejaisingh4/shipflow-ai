@@ -15,6 +15,41 @@ enum MembershipRole {
   VIEWER
 }
 
+enum FeatureRequestStatus {
+  DRAFT
+  NEEDS_CLARIFICATION
+  READY_FOR_PRD
+  PRD_GENERATED
+  TASKS_GENERATED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  REVIEW
+  DONE
+}
+
+enum TaskType {
+  EPIC
+  TASK
+  SUBTASK
+}
+
+enum WorkflowStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
 model User {
   id            String         @id @default(uuid()) @db.Uuid
   name          String
@@ -27,6 +62,7 @@ model User {
   organizations Organization[] @relation("OrganizationOwner")
   sessions      Session[]
   accounts      Account[]
+  featureRequests FeatureRequest[] @relation("FeatureRequestCreator")
 
   @@index([email])
 }
@@ -82,9 +118,103 @@ model Project {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  featureRequests FeatureRequest[]
 
   @@index([workspaceId])
   @@unique([workspaceId, name])
+}
+
+model FeatureRequest {
+  id            String               @id @default(uuid()) @db.Uuid
+  title         String
+  description   String
+  priority      Priority             @default(MEDIUM)
+  businessValue String?
+  customerName  String?
+  source        String?
+  status        FeatureRequestStatus @default(DRAFT)
+  projectId     String               @db.Uuid
+  createdBy     String               @db.Uuid
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  project       Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  creator       User                 @relation("FeatureRequestCreator", fields: [createdBy], references: [id], onDelete: Cascade)
+  clarifications Clarification[]
+  prds          PRD[]
+  workflows     WorkflowRun[]
+
+  @@index([projectId, status])
+  @@index([createdBy])
+  @@index([priority])
+}
+
+model Clarification {
+  id               String         @id @default(uuid()) @db.Uuid
+  featureRequestId String         @db.Uuid
+  question         String
+  answer           String?
+  resolved         Boolean        @default(false)
+  createdAt        DateTime       @default(now())
+  featureRequest   FeatureRequest @relation(fields: [featureRequestId], references: [id], onDelete: Cascade)
+
+  @@index([featureRequestId, resolved])
+}
+
+model PRD {
+  id               String         @id @default(uuid()) @db.Uuid
+  featureRequestId String         @db.Uuid
+  markdown         String
+  version          Int            @default(1)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  featureRequest   FeatureRequest @relation(fields: [featureRequestId], references: [id], onDelete: Cascade)
+  tasks            Task[]
+  workflows        WorkflowRun[]
+
+  @@unique([featureRequestId, version])
+  @@index([featureRequestId])
+}
+
+model Task {
+  id                 String     @id @default(uuid()) @db.Uuid
+  prdId              String     @db.Uuid
+  parentId           String?    @db.Uuid
+  type               TaskType   @default(TASK)
+  title              String
+  description        String
+  acceptanceCriteria String[]
+  estimate           Int?
+  priority           Priority   @default(MEDIUM)
+  status             TaskStatus @default(TODO)
+  position           Float      @default(0)
+  assignee           String?
+  dependencies       String[]
+  labels             String[]
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+  prd                PRD        @relation(fields: [prdId], references: [id], onDelete: Cascade)
+  parent             Task?      @relation("TaskHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  children           Task[]     @relation("TaskHierarchy")
+
+  @@index([prdId, status, position])
+  @@index([parentId])
+}
+
+model WorkflowRun {
+  id               String         @id @default(uuid()) @db.Uuid
+  type             String
+  status           WorkflowStatus @default(QUEUED)
+  progress         Int            @default(0)
+  error            String?
+  featureRequestId String?        @db.Uuid
+  prdId            String?        @db.Uuid
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  featureRequest   FeatureRequest? @relation(fields: [featureRequestId], references: [id], onDelete: Cascade)
+  prd              PRD?           @relation(fields: [prdId], references: [id], onDelete: Cascade)
+
+  @@index([featureRequestId, status])
+  @@index([prdId, status])
 }
 
 model Session {

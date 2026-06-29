@@ -39,9 +39,9 @@ const nav = [
   ["Projects", "/dashboard/projects", FolderKanban],
   ["Workspaces", "/dashboard/workspaces", Warehouse],
   ["Repositories", "#", Boxes],
-  ["Feature Requests", "#", Sparkles],
-  ["PRDs", "#", FileText],
-  ["Reviews", "#", GitPullRequest],
+  ["Feature Requests", "/dashboard/feature-requests", Sparkles],
+  ["PRDs", "/dashboard/prds", FileText],
+  ["Task Board", "/dashboard/tasks", GitPullRequest],
   ["Billing", "#", CreditCard],
   ["Settings", "/dashboard/settings", Settings],
 ] as const;
